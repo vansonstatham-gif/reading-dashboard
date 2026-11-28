@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>涤生 · 阅读档案</title>
+<style>
+  :root {
+    --bg: #f5f1e8;
+    --card: #ffffff;
+    --ink: #2a2622;
+    --ink-2: #6f6860;
+    --ink-3: #9a9288;
+    --line: #e5ded2;
+    --cinnabar: #b03a2e;
+    --cinnabar-dark: #8f2f25;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', sans-serif;
+    line-height: 1.6;
+    padding: 40px 24px 64px;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 920px; margin: 0 auto; }
+
+  header { margin-bottom: 32px; }
+  header .seal {
+    display: inline-block; background: var(--cinnabar); color: #fff;
+    font-size: 13px; letter-spacing: 2px; padding: 3px 10px; border-radius: 3px;
+    margin-bottom: 14px;
+  }
+  h1 {
+    font-family: 'Noto Serif SC', 'Songti SC', 'STSong', serif;
+    font-size: 34px; font-weight: 700; letter-spacing: 1px;
+  }
+  header .sub { color: var(--ink-2); margin-top: 6px; font-size: 14px; }
+  header .sub em { color: var(--cinnabar); font-style: normal; font-weight: 600; }
+
+  .metrics { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-bottom: 28px; }
+  .metric {
+    background: var(--card); border: 1px solid var(--line); border-radius: 8px;
+    padding: 16px 14px; text-align: center;
+  }
+  .metric .num {
+    font-size: 24px; font-weight: 700; font-variant-numeric: tabular-nums;
+    font-family: 'Noto Serif SC', serif; line-height: 1.3;
+  }
+  .metric .label { font-size: 12px; color: var(--ink-3); margin-top: 4px; letter-spacing: 1px; }
+  .metric.hot .num { color: var(--cinnabar); }
+
+  .card {
+    background: var(--card); border: 1px solid var(--line); border-radius: 10px;
+    padding: 24px 26px; margin-bottom: 22px;
+  }
+  .card h2 {
+    font-family: 'Noto Serif SC', 'Songti SC', serif;
+    font-size: 19px; font-weight: 700; margin-bottom: 4px;
+  }
+  .card .hint { font-size: 13px; color: var(--ink-3); margin-bottom: 18px; }
+  .card .hint b { color: var(--cinnabar); font-weight: 600; }
+
+  svg { display: block; width: 100%; }
+  .axis-label { fill: var(--ink-3); font-size: 11px; }
+  .bar { fill: #3a3631; }
+  .bar.peak { fill: #7d7466; }
+  .bar.drop { fill: var(--cinnabar); }
+  .bar-value { fill: var(--ink-2); font-size: 10.5px; text-anchor: middle; }
+
+  .cat-row { display: flex; align-items: center; margin-bottom: 10px; }
+  .cat-name { width: 78px; font-size: 13px; color: var(--ink); flex-shrink: 0; }
+  .cat-bar-wrap { flex: 1; background: #f0ebe0; border-radius: 4px; height: 20px; position: relative; overflow: hidden; }
+  .cat-bar { height: 100%; background: linear-gradient(90deg, #4a443b, #6f6860); border-radius: 4px; }
+  .cat-bar.top { background: linear-gradient(90deg, var(--cinnabar-dark), var(--cinnabar)); }
+  .cat-val { width: 120px; text-align: right; font-size: 12px; color: var(--ink-2); font-variant-numeric: tabular-nums; flex-shrink: 0; }
+
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+  @media (max-width: 680px) { .two-col { grid-template-columns: 1fr; } .metrics { grid-template-columns: repeat(3, 1fr); } }
+  .book-list { list-style: none; }
+  .book-list li {
+    display: flex; justify-content: space-between; align-items: baseline;
+    padding: 9px 0; border-bottom: 1px dashed var(--line); font-size: 14px;
+  }
+  .book-list li:last-child { border-bottom: none; }
+  .book-list .t { color: var(--ink); }
+  .book-list .d { color: var(--ink-3); font-size: 12px; font-variant-numeric: tabular-nums; white-space: nowrap; margin-left: 10px; }
+
+  .verdict {
+    background: var(--cinnabar); color: #fff; border-radius: 10px;
+    padding: 24px 28px; text-align: center; margin-bottom: 22px;
+  }
+  .verdict .lead { font-size: 13px; letter-spacing: 3px; opacity: .85; margin-bottom: 8px; }
+  .verdict .quote {
+    font-family: 'Noto Serif SC', 'Songti SC', serif; font-size: 22px; font-weight: 700;
+    letter-spacing: 1px;
+  }
+  .verdict .foot { font-size: 12px; opacity: .8; margin-top: 10px; }
+
+  footer { text-align: center; color: var(--ink-3); font-size: 12px; margin-top: 10px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <span class="seal">涤旧生新</span>
+    <h1>涤生 · 阅读档案</h1>
+    <div class="sub">微信读书 · 数据截至 <em id="genDate"></em> · 注册于 <span id="regist"></span></div>
+  </header>
+
+  <div class="metrics" id="metrics"></div>
+  <div class="verdict" id="verdict"></div>
+
+  <div class="card">
+    <h2>逐年阅读时长</h2>
+    <div class="hint" id="yearHint"></div>
+    <svg id="yearChart" viewBox="0 0 720 320" preserveAspectRatio="xMidYMid meet"></svg>
+  </div>
+
+  <div class="card">
+    <h2>分类偏好（按阅读时长）</h2>
+    <div class="hint">你的立身之本（经济理财、计算机）曾排在前列，最近两年几乎没再碰。</div>
+    <div id="categoryBars"></div>
+  </div>
+
+  <div class="two-col">
+    <div class="card">
+      <h2>读完的书 · 共 <span id="doneCount"></span> 本</h2>
+      <div class="hint" id="doneHint"></div>
+      <ul class="book-list" id="doneBooks"></ul>
+    </div>
+    <div class="card">
+      <h2>本月在读</h2>
+      <div class="hint" id="monthlyHint"></div>
+      <ul class="book-list" id="recentBooks"></ul>
+    </div>
+  </div>
+
+  <footer>涤生 · 人生复盘导师 · 用事实照镜子，不奉承</footer>
+
+</div>
+
+<script>
+const DATA = {"generated": "2026-11-28", "regist": "2018-05-30", "years": [{"y": "2018", "h": 0.0}, {"y": "2019", "h": 4.9}, {"y": "2020", "h": 105.5}, {"y": "2021", "h": 26.1}, {"y": "2022", "h": 95.6}, {"y": "2023", "h": 254.5}, {"y": "2024", "h": 97.2}, {"y": "2025", "h": 33.5}, {"y": "2026", "h": 2.5}], "total_h": 630.1, "read_days": 1101, "stat": {"读过": "321本", "读完": "10本", "阅读": "1101天", "笔记": "5201条"}, "cats": [{"name": "经济理财", "h": 78.7, "c": 68}, {"name": "影视原著", "h": 49.5, "c": 12}, {"name": "计算机", "h": 45.4, "c": 54}, {"name": "科幻小说", "h": 40.3, "c": 7}, {"name": "个人成长", "h": 30.1, "c": 30}, {"name": "文学", "h": 28.9, "c": 24}, {"name": "年代小说", "h": 23.4, "c": 3}, {"name": "生活百科", "h": 12.5, "c": 27}], "done_books": [{"t": "推理群星闪耀时（果麦经典）", "d": "2025-10"}, {"t": "采购与供应链管理：一个实践者的角度（第3版）", "d": "2025-04"}, {"t": "教父三部曲", "d": "2025-03"}, {"t": "兄弟", "d": "2025-02"}, {"t": "生死疲劳【中国诺奖得主代表作】", "d": "2024-11"}, {"t": "黄金时代", "d": "2024-11"}, {"t": "孤岛之鬼", "d": "2024-05"}, {"t": "三体全集（全三册）", "d": "2024-02"}, {"t": "力量训练基础", "d": "2023-11"}], "recent_books": [{"t": "沉思录", "d": "2026-11-28"}, {"t": "再见，失眠", "d": "2026-11-21"}, {"t": "一读就懂的楞严经", "d": "2026-11-21"}, {"t": "Claude Code实战：Harness工程之道", "d": "2026-10-02"}, {"t": "失控", "d": "2026-08-03"}, {"t": "金刚经", "d": "2026-07-21"}], "monthly": {"min": 52.8, "days": 2, "stat": {"读过": "2本", "读完": "0本", "阅读": "2天", "笔记": "1条"}, "top": ["再见，失眠", "沉思录", "一读就懂的楞严经"]}};
+(function(){
+  var D = DATA;
+  var NS = 'http://www.w3.org/2000/svg';
+
+  function el(tag, attrs){
+    var e = document.createElementNS(NS, tag);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    return e;
+  }
+
+  // 头部日期
+  document.getElementById('genDate').textContent = D.generated;
+  document.getElementById('regist').textContent = D.regist;
+
+  // 指标卡
+  var readCount = parseInt(D.stat['读过']) || 0;
+  var doneCount = parseInt(D.stat['读完']) || 0;
+  var rate = readCount ? Math.round(doneCount / readCount * 100) : 0;
+  var metricsWrap = document.getElementById('metrics');
+  var metrics = [
+    { num: D.total_h + 'h', label: '累计阅读时长', hot: false },
+    { num: D.read_days + '天', label: '阅读天数', hot: false },
+    { num: readCount + '本', label: '读过', hot: false },
+    { num: doneCount + '本 · ' + rate + '%', label: '读完 / 读完率', hot: true },
+    { num: D.stat['笔记'] || '', label: '笔记', hot: false }
+  ];
+  metrics.forEach(function(m){
+    var box = document.createElement('div');
+    box.className = 'metric' + (m.hot ? ' hot' : '');
+    var n = document.createElement('div'); n.className = 'num'; n.textContent = m.num;
+    var l = document.createElement('div'); l.className = 'label'; l.textContent = m.label;
+    box.appendChild(n); box.appendChild(l);
+    metricsWrap.appendChild(box);
+  });
+
+  // verdict：找峰值和最新年
+  var peak = { y: '', h: 0 };
+  D.years.forEach(function(y){ if (y.h > peak.h) peak = y; });
+  var latest = D.years.length ? D.years[D.years.length - 1] : { y: '', h: 0 };
+  var times = latest.h > 0 ? Math.round(peak.h / latest.h) : 0;
+  var verdict = document.getElementById('verdict');
+  var lead = document.createElement('div'); lead.className = 'lead'; lead.textContent = '一句话';
+  var quote = document.createElement('div'); quote.className = 'quote';
+  quote.textContent = '你的书单没问题，你的阅读意志在 ' + (parseInt(peak.y) + 1) + ' 年就断了。';
+  var foot = document.createElement('div'); foot.className = 'foot';
+  foot.textContent = times > 0
+    ? (peak.y + ' 年读 ' + peak.h + ' 小时 → ' + latest.y + ' 年全年只读 ' + latest.h + ' 小时，跌了 ' + times + ' 倍。')
+    : (peak.y + ' 年读 ' + peak.h + ' 小时 → ' + latest.y + ' 年几乎归零。');
+  verdict.appendChild(lead); verdict.appendChild(quote); verdict.appendChild(foot);
+
+  // 逐年柱状图
+  var maxH = Math.max(280, Math.ceil(peak.h / 70) * 70);
+  var W = 720, H = 320, padL = 40, padR = 16, padT = 26, padB = 40;
+  var plotW = W - padL - padR, plotH = H - padT - padB;
+  var n = D.years.length;
+  var barW = Math.floor(plotW / n) * 0.52;
+  var step = plotW / Math.max(n, 1);
+  var svg = document.getElementById('yearChart');
+
+  for (var t = 0; t <= maxH; t += 70) {
+    var yPos = padT + plotH - (t / maxH) * plotH;
+    svg.appendChild(el('line', { x1: padL, y1: yPos, x2: W - padR, y2: yPos, stroke: '#eee7da', 'stroke-width': 1 }));
+    var tl = el('text', { x: padL - 8, y: yPos + 3.5, 'text-anchor': 'end', class: 'axis-label' });
+    tl.textContent = t; svg.appendChild(tl);
+  }
+
+  D.years.forEach(function(d, i){
+    var x = padL + i * step + (step - barW) / 2;
+    var bh = (d.h / maxH) * plotH;
+    var y = padT + plotH - bh;
+    var cls = 'bar';
+    if (d.h === peak.h) cls += ' peak';
+    if (i === D.years.length - 1) cls += ' drop';
+    svg.appendChild(el('rect', { x: x, y: y, width: barW, height: Math.max(bh, d.h > 0 ? 2 : 0), rx: 2, class: cls }));
+    if (d.h > 0) {
+      var vl = el('text', { x: x + barW / 2, y: y - 5, class: 'bar-value' });
+      vl.textContent = d.h; svg.appendChild(vl);
+    }
+    var xl = el('text', { x: x + barW / 2, y: padT + plotH + 18, 'text-anchor': 'middle', class: 'axis-label' });
+    xl.textContent = d.y; svg.appendChild(xl);
+  });
+
+  // 逐年 hint
+  document.getElementById('yearHint').innerHTML =
+    '单位：小时。' + peak.y + ' 年 ' + peak.h + 'h 是峰值，之后连续下滑，<b>' + latest.y + ' 年至今仅 ' + latest.h + 'h</b>。';
+
+  // 分类偏好
+  var cats = D.cats || [];
+  var maxCat = 80;
+  cats.forEach(function(c){ if (c.h > maxCat) maxCat = Math.ceil(c.h / 10) * 10; });
+  var catWrap = document.getElementById('categoryBars');
+  cats.forEach(function(c){
+    var row = document.createElement('div'); row.className = 'cat-row';
+    var name = document.createElement('div'); name.className = 'cat-name'; name.textContent = c.name;
+    var bw = document.createElement('div'); bw.className = 'cat-bar-wrap';
+    var bar = document.createElement('div'); bar.className = 'cat-bar';
+    bar.style.width = (c.h / maxCat * 100) + '%';
+    bw.appendChild(bar);
+    var val = document.createElement('div'); val.className = 'cat-val'; val.textContent = c.h + ' h · ' + c.c + ' 本';
+    row.appendChild(name); row.appendChild(bw); row.appendChild(val);
+    catWrap.appendChild(row);
+  });
+
+  // 读完的书
+  document.getElementById('doneCount').textContent = D.done_books.length;
+  var doneUl = document.getElementById('doneBooks');
+  D.done_books.forEach(function(b){
+    var li = document.createElement('li');
+    var t = document.createElement('span'); t.className = 't'; t.textContent = b.t;
+    var d = document.createElement('span'); d.className = 'd'; d.textContent = b.d;
+    li.appendChild(t); li.appendChild(d); doneUl.appendChild(li);
+  });
+  document.getElementById('doneHint').textContent =
+    readCount + ' 本读过，只读完 ' + D.done_books.length + ' 本。最近一本是 ' +
+    (D.done_books.length ? D.done_books[0].d : '—') + '。';
+
+  // 本月在读
+  document.getElementById('monthlyHint').innerHTML =
+    '本月只读了 <b>' + D.monthly.min + ' 分钟</b>、' + D.monthly.days + ' 天、笔记 ' +
+    (D.monthly.stat['笔记'] || '0') + ' 条。';
+  var recentUl = document.getElementById('recentBooks');
+  D.recent_books.forEach(function(b){
+    var li = document.createElement('li');
+    var t = document.createElement('span'); t.className = 't'; t.textContent = b.t;
+    var d = document.createElement('span'); d.className = 'd'; d.textContent = b.d;
+    li.appendChild(t); li.appendChild(d); recentUl.appendChild(li);
+  });
+})();
+</script>
+</body>
+</html>
