@@ -13,6 +13,11 @@ import requests
 GATEWAY = "https://i.weread.qq.com/api/agent/gateway"
 HERE = os.path.dirname(os.path.abspath(__file__))
 KEY = os.environ.get("WEREAD_API_KEY", "").strip()
+if not KEY:
+    _kf = os.path.join(HERE, ".weread_key")
+    if os.path.exists(_kf):
+        with open(_kf, encoding="utf-8") as f:
+            KEY = f.read().strip()
 
 
 def call(api_name, **params):
